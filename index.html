@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧙‍♂️ A Sociedade do ENEM — Ritual de Decolagem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Fontes Temáticas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=MedievalSharp&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      background: linear-gradient(135deg, #0d0a07 0%, #17100b 50%, #060403 100%);
+      color: #e2d1b0;
+      font-family: 'MedievalSharp', cursive, serif;
+      min-height: 100vh;
+    }
+    .lotr-title { font-family: 'Cinzel Decorative', serif; }
+    .lotr-sub { font-family: 'Cinzel', serif; }
+    .glass-card {
+      background: rgba(20, 15, 11, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    }
+    .step-done {
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.4) 0%, rgba(6, 78, 59, 0.6) 100%);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+
+  <div x-data="estudoLotrApp()" x-init="initApp();" class="max-w-md mx-auto space-y-5">
+
+    <!-- HEADER: A SOCIEDADE DO ENEM -->
+    <header class="glass-card rounded-3xl p-6 text-center border border-amber-600/40 relative overflow-hidden">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-[10px] lotr-sub font-bold uppercase tracking-widest text-amber-500/80">Jornada Rumo à UFRRJ</span>
+        <span x-show="loading" class="text-[10px] text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded-full animate-pulse border border-amber-700">Sync...</span>
+        <span x-show="!loading" class="text-[9px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800">🟢 Anel Conectado</span>
+      </div>
+
+      <h1 class="text-xl md:text-2xl lotr-title font-bold text-amber-400 drop-shadow-md flex items-center justify-center gap-2 mt-1">
+        ⚔️ Ritual de Decolagem
+      </h1>
+      <p class="text-xs text-amber-200/60 lotr-sub italic mt-1">"Você não precisa estudar todos os dias. Apenas chegar quando pretende chegar." — Gandalf</p>
+
+      <!-- BARRA DE PREPARAÇÃO DO RITUAL -->
+      <div class="mt-4 bg-black/60 p-4 rounded-2xl border border-amber-900/40 relative">
+        <div class="flex justify-between text-xs lotr-sub font-bold mb-1.5">
+          <span class="text-amber-200/70">Prontidão para Decolar</span>
+          <span class="text-amber-400 font-extrabold" x-text="prontidaoPercent + '%'"></span>
+        </div>
+        
+        <div class="w-full bg-stone-900 rounded-full h-3.5 overflow-hidden p-0.5 border border-amber-700/40">
+          <div class="bg-gradient-to-r from-amber-700 via-amber-500 to-yellow-300 h-full rounded-full transition-all duration-500" :style="'width: ' + prontidaoPercent + '%'"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FASE 1: COMO VOCÊ ESTÁ CHEGANDO HOJE? (GANDALF CHECK-IN) -->
+    <section class="glass-card rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center border-b border-amber-900/30 pb-2">
+        <h2 class="text-xs lotr-sub font-bold uppercase tracking-wider text-amber-400">🧙‍♂️ Gandalf Pergunta</h2>
+        <span class="text-[10px] text-amber-300/60">Estado de Espírito</span>
+      </div>
+
+      <p class="text-xs text-amber-200/70">Como seu corpo e mente chegam para a jornada hoje?</p>
+
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <button @click="definirEstado('🙂 Curiosa')" :class="estadoHumor === '🙂 Curiosa' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">🙂</span> Curiosa
+        </button>
+        <button @click="definirEstado('😴 Cansada')" :class="estadoHumor === '😴 Cansada' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">😴</span> Cansada
+        </button>
+        <button @click="definirEstado('🌫️ Nebulosa')" :class="estadoHumor === '🌫️ Nebulosa' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">🌫️</span> Nebulosa
+        </button>
+        <button @click="definirEstado('⚡ Focada')" :class="estadoHumor === '⚡ Focada' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">⚡</span> Focada
+        </button>
+        <button @click="definirEstado('😬 Ansiosa')" :class="estadoHumor === '😬 Ansiosa' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">😬</span> Ansiosa
+        </button>
+        <button @click="definirEstado('😌 Tranquila')" :class="estadoHumor === '😌 Tranquila' ? 'border-amber-400 bg-amber-950/80 text-amber-300 font-bold' : 'bg-stone-900/80 border-amber-900/40 text-amber-200/70'" class="p-2.5 rounded-xl border transition flex flex-col items-center gap-1">
+          <span class="text-xl">😌</span> Tranquila
+        </button>
+      </div>
+    </section>
+
+    <!-- FASE 2: RITUAL ESSENCIAL (NÃO PODE FALTAR) -->
+    <section class="glass-card rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center border-b border-amber-900/30 pb-2">
+        <h2 class="text-xs lotr-sub font-bold uppercase tracking-wider text-amber-400">🧝 Legolas • Preparação Essencial</h2>
+        <span class="text-[10px] text-amber-300/60">Gargalos Diretos</span>
+      </div>
+
+      <div class="space-y-2">
+        <template x-for="(item, idx) in essenciais" :key="item.id">
+          <div @click="toggleEssencial(idx)"
+               :class="item.done ? 'step-done shadow-md' : 'bg-stone-900/80 border-amber-900/40 text-amber-100 hover:border-amber-600/60'"
+               class="p-3.5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl" x-text="item.icon"></span>
+              <span class="text-xs font-bold" x-text="item.titulo"></span>
+            </div>
+            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
+                 :class="item.done ? 'border-emerald-400 bg-emerald-950 text-emerald-300 font-bold text-xs' : 'border-amber-700/60 bg-stone-950'">
+              <span x-show="item.done">✔</span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- FASE 3: RITUAL OPCIONAL DE SUPORTE (SÓ SE FIZER SENTIDO) -->
+    <section class="glass-card rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center border-b border-amber-900/30 pb-2">
+        <h2 class="text-xs lotr-sub font-bold uppercase tracking-wider text-amber-400">🪓 Gimli • Suporte Opcional</h2>
+        <span class="text-[10px] text-amber-300/60">Sem Cobrança</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <template x-for="(item, idx) in opcionais" :key="item.id">
+          <div @click="toggleOpcional(idx)"
+               :class="item.done ? 'bg-amber-950/80 border-amber-500 text-amber-200' : 'bg-stone-900/60 border-stone-800 text-amber-200/60'"
+               class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between text-xs transition">
+            <div class="flex items-center gap-2">
+              <span x-text="item.icon"></span>
+              <span x-text="item.titulo"></span>
+            </div>
+            <span x-text="item.done ? '🟢' : '⚪'" class="text-[10px]"></span>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ALERTA SAURON (PROTEÇÃO CONTRA INTERRUPÇÕES) -->
+    <div class="glass-card rounded-2xl p-4 border border-rose-900/60 bg-rose-950/20 text-center space-y-1">
+      <div class="flex items-center justify-center gap-2 text-rose-400 font-bold text-xs">
+        <span>👁️ Olho de Sauron:</span>
+        <span class="italic">"Se tentar abrir as redes sociais durante o estudo... Eu vejo você."</span>
+      </div>
+    </div>
+
+    <!-- BOTÃO FINAL: DECOLAGEM PARA O ESTUDO -->
+    <template x-if="todosEssenciaisDone">
+      <section class="glass-card rounded-3xl p-6 text-center space-y-4 border border-emerald-500/60 bg-emerald-950/20 animate-fade-in">
+        <span class="text-5xl block animate-bounce">🌱🌋</span>
+        <div class="space-y-1">
+          <h2 class="text-lg lotr-title font-bold text-emerald-300">Tudo Pronto na Sociedade!</h2>
+          <p class="text-xs text-emerald-200/80 lotr-sub">"Ainda há alguma coisa boa neste mundo, Srta. Bárbara... e vale a pena estudar por ela." — Samwise Gamgee</p>
+        </div>
+
+        <button @click="iniciarEstudo()" class="w-full py-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 text-stone-950 font-black text-base rounded-2xl shadow-xl transition active:scale-95 border border-emerald-300/40 lotr-sub uppercase tracking-wider">
+          ⚔️ COMEÇAR A SESSÃO DE ESTUDO
+        </button>
+      </section>
+    </template>
+
+  </div>
+
+  <!-- FIREBASE MODULE (PROJETO BENJAMIN-EXPRESS-OS) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoCzavo5Poj1kjKZbJ9rUwkLQyyjpMgmI",
+      authDomain: "benjamin-express-os.firebaseapp.com",
+      projectId: "benjamin-express-os",
+      storageBucket: "benjamin-express-os.firebasestorage.app",
+      messagingSenderId: "318003877871",
+      appId: "1:318003877871:web:54f4390f54c7710c5cc81a",
+      measurementId: "G-41JWT5ZN72"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.db = db;
+    window.doc = doc;
+    window.setDoc = setDoc;
+    window.getDoc = getDoc;
+    window.onSnapshot = onSnapshot;
+  </script>
+
+  <!-- LÓGICA DO APP (AlpineJS) -->
+  <script>
+    function estudoLotrApp() {
+      return {
+        loading: true,
+        estadoHumor: '😌 Tranquila',
+
+        essenciais: [
+          { id: 'es1', titulo: 'Sei qual é meu próximo passo de estudo', icon: '🎯', done: false },
+          { id: 'es2', titulo: 'Material / Livro / Kindle aberto', icon: '📖', done: false },
+          { id: 'es3', titulo: 'Tempo de estudo definido', icon: '⏱️', done: false }
+        ],
+
+        opcionais: [
+          { id: 'op1', titulo: 'Água Perto', icon: '💧', done: false },
+          { id: 'op2', titulo: 'Café / Chá', icon: '☕', done: false },
+          { id: 'op3', titulo: 'Música / Lofi', icon: '🎵', done: false },
+          { id: 'op4', titulo: 'Abafador', icon: '🎧', done: false },
+          { id: 'op5', titulo: 'Mesa Limpa', icon: '🧹', done: false },
+          { id: 'op6', titulo: 'Ventilador', icon: '🌀', done: false }
+        ],
+
+        get todosEssenciaisDone() {
+          return this.essenciais.every(e => e.done);
+        },
+
+        get prontidaoPercent() {
+          let countE = this.essenciais.filter(e => e.done).length;
+          return Math.round((countE / this.essenciais.length) * 100);
+        },
+
+        async initApp() {
+          const cache = localStorage.getItem('ritmo_estudo_backup');
+          if (cache) {
+            try {
+              const parsed = JSON.parse(cache);
+              this.estadoHumor = parsed.estadoHumor ?? '😌 Tranquila';
+              this.essenciais.forEach(e => { if (parsed[e.id] !== undefined) e.done = parsed[e.id]; });
+              this.opcionais.forEach(o => { if (parsed[o.id] !== undefined) o.done = parsed[o.id]; });
+            } catch(err) {}
+          }
+
+          const checkDb = setInterval(async () => {
+            if (window.db) {
+              clearInterval(checkDb);
+              const docRef = window.doc(window.db, "modo_casa", "ritmo_estudo");
+
+              try {
+                const snap = await window.getDoc(docRef);
+                if (snap.exists()) this.aplicarDados(snap.data());
+              } catch(err) {}
+
+              window.onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) this.aplicarDados(docSnap.data());
+                this.loading = false;
+              }, () => {
+                this.loading = false;
+              });
+            }
+          }, 100);
+        },
+
+        aplicarDados(data) {
+          if (data.estadoHumor) this.estadoHumor = data.estadoHumor;
+          this.essenciais.forEach(e => { if (data[e.id] !== undefined) e.done = data[e.id]; });
+          this.opcionais.forEach(o => { if (data[o.id] !== undefined) o.done = data[o.id]; });
+          this.salvarLocal();
+        },
+
+        salvarLocal() {
+          const payload = { estadoHumor: this.estadoHumor };
+          this.essenciais.forEach(e => { payload[e.id] = e.done; });
+          this.opcionais.forEach(o => { payload[o.id] = o.done; });
+          localStorage.setItem('ritmo_estudo_backup', JSON.stringify(payload));
+        },
+
+        async saveState() {
+          this.salvarLocal();
+          if (window.db) {
+            const payload = { estadoHumor: this.estadoHumor };
+            this.essenciais.forEach(e => { payload[e.id] = e.done; });
+            this.opcionais.forEach(o => { payload[o.id] = o.done; });
+            payload.updatedAt = new Date().toISOString();
+            const docRef = window.doc(window.db, "modo_casa", "ritmo_estudo");
+            await window.setDoc(docRef, payload, { merge: true });
+          }
+        },
+
+        definirEstado(humor) {
+          this.estadoHumor = humor;
+          this.saveState();
+        },
+
+        toggleEssencial(idx) {
+          this.essenciais[idx].done = !this.essenciais[idx].done;
+          this.saveState();
+        },
+
+        toggleOpcional(idx) {
+          this.opcionais[idx].done = !this.opcionais[idx].done;
+          this.saveState();
+        },
+
+        iniciarEstudo() {
+          alert('⚔️ Que a luz de Eärendil ilumine seus estudos! Sessão Iniciada.');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
